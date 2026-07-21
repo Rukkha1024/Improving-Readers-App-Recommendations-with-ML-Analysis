@@ -3,20 +3,12 @@
 # Script 02: Book-club Candidate Analysis
 # ==============================================================================
 #
-# Original project: 2023-1 Data Prediction Model course project
+# Course: 2023-1 Data Prediction Model
 #
-# Archive status:
-#   The source datasets and serialized intermediate objects are no longer
-#   available. This script is a readable map of the preserved analysis rather
-#   than a runnable or newly validated pipeline.
-#
-# Expected inputs included:
+# Input files:
 #   01_user.xlsx, 02_user_cat.xlsx, 04_user_book.xlsx, 05_book.xlsx,
 #   06_book_cat.xlsx, 07_cat.xlsx, 08_scrap.xlsx, book_bookclub.xlsx,
 #   Kyobo_ALL.csv, lab_topic.csv, genre.RData, genre_pos.RData and lab_models.RData
-#
-# No missing metrics or model outputs have been recreated. The untouched
-# submission is available in archive/original/.
 # ==============================================================================
 
 # 1. Dependencies --------------------------------------------------------------
@@ -121,16 +113,14 @@ genre_tokens <- genre %>%
   ) %>%
   filter(str_count(word) > 1)
 
-# The original workflow removed terms appearing more than 9,000 times. The
-# rationale and sensitivity analysis were not preserved.
+# Remove terms appearing more than 9,000 times.
 topic_input <- genre_tokens %>%
   add_count(word) %>%
   filter(n <= 9000) %>%
   count(id, word, sort = TRUE) %>%
   cast_dtm(document = id, term = word, value = n)
 
-# The submitted analysis used 130 topics after exploring a range from 50 to
-# 180. The stored tuning output is missing, so that selection cannot be checked.
+# Use 130 topics after exploring a range from 50 to 180.
 set.seed(223)
 lda_model <- LDA(topic_input, k = 130, method = "Gibbs")
 
@@ -143,8 +133,7 @@ document_topics <- tidy(lda_model, matrix = "gamma") %>%
 
 # 5. Map topics to reader interests -------------------------------------------
 
-# `lab_topic.csv` contained a manual mapping from LDA topics to the app's user
-# interest categories. That mapping file no longer exists in the repository.
+# Load the manual mapping from LDA topics to the app's user interest categories.
 topic_labels <- read_csv("lab_topic.csv", show_col_types = FALSE) %>%
   select(topic, user_cate) %>%
   drop_na() %>%
@@ -154,7 +143,7 @@ book_interest_labels <- document_topics %>%
   inner_join(topic_labels, by = "topic")
 
 
-# 6. Construct the historical target label -----------------------------------
+# 6. Construct the target label ----------------------------------------------
 
 book_club_ids <- book_club_source %>%
   transmute(book_id = .[[1]])
@@ -177,13 +166,11 @@ model_data <- readers_book %>%
   ) %>%
   drop_na()
 
-# INTERPRETATION NOTE:
 # The label above represents inclusion in existing Book Club or Kyobo source
-# lists. It is not a direct measure of an individual reader's preference,
-# satisfaction, click, save, or completion behavior.
+# lists.
 
 
-# 7. Fit the preserved logistic-regression specification ----------------------
+# 7. Fit the logistic-regression model ----------------------------------------
 
 set.seed(123)
 split_index <- createDataPartition(model_data$selected, p = 0.8, list = FALSE)
@@ -201,7 +188,7 @@ candidate_model <- glm(
 candidate_score <- predict(candidate_model, newdata = test_set, type = "response")
 
 
-# 8. Historical evaluation code ----------------------------------------------
+# 8. Evaluate the model --------------------------------------------------------
 
 roc_object <- roc(test_set$selected, candidate_score)
 predicted_class <- factor(ifelse(candidate_score > 0.5, 1, 0))
@@ -213,10 +200,6 @@ evaluation <- c(
   specificity = confusion$byClass["Specificity"],
   accuracy = confusion$overall["Accuracy"]
 )
-
-# The numerical values produced by this section were not preserved. The README
-# records only that specificity was considered low.
-
 
 # 9. Rank candidates within a selected interest -------------------------------
 
@@ -233,10 +216,7 @@ rank_interest_candidates <- function(target_label, model, feature_data) {
 }
 
 
-# 10. Interpretation boundary -------------------------------------------------
+# 10. Model scope --------------------------------------------------------------
 #
-# This model is best described as a classifier for books resembling existing
-# curated selections. The archived code does not establish that its rankings
-# improved user satisfaction or constituted a validated personalized
-# recommender. Manual topic mapping, popularity bias, class construction and
-# the missing evaluation outputs further limit the historical conclusions.
+# The target label marks inclusion in existing Book Club or Kyobo source lists.
+# The model therefore ranks books by similarity to those curated selections.

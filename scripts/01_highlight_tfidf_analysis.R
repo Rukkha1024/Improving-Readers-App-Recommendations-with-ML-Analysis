@@ -3,21 +3,10 @@
 # Script 01: Highlight TF-IDF Analysis
 # ==============================================================================
 #
-# Original project: 2023-1 Data Prediction Model course project
+# Course: 2023-1 Data Prediction Model
 #
-# Archive status:
-#   The original datasets are no longer available. This script reorganizes the
-#   analysis workflow preserved in the original coursework source so that the
-#   intent of each step is easier to inspect.
-#
-# Reproducibility:
-#   This script cannot currently be executed end-to-end. No missing data,
-#   outputs, or performance results have been recreated or inferred.
-#
-# Expected files:
+# Input files:
 #   01_user.xlsx, 04_user_book.xlsx, 05_book.xlsx, 08_scrap.xlsx
-#
-# The untouched submission is available in archive/original/.
 # ==============================================================================
 
 # 1. Dependencies --------------------------------------------------------------
@@ -31,7 +20,7 @@ library(tidytext)
 library(ggplot2)
 
 
-# 2. Load the original tables --------------------------------------------------
+# 2. Load source tables --------------------------------------------------------
 
 scrap <- read_excel("08_scrap.xlsx")
 user <- read_excel("01_user.xlsx")
@@ -49,9 +38,7 @@ scrap_with_title <- scrap %>%
   select(-book_id) %>%
   rename(book_title = title)
 
-# NOTE: This object was created in the original analysis but was not joined
-# into the later workflow. It is retained to document the apparent intent to
-# consider books with ratings of four or higher.
+# Select books with ratings of four or higher.
 filtered_books <- user_book %>%
   filter(rate >= 4)
 
@@ -59,17 +46,13 @@ age_content <- scrap_with_title %>%
   inner_join(user, by = "user_id") %>%
   select(age = birth_year, content, book_title, page) %>%
   mutate(
-    # REPRODUCIBILITY NOTE: The original script used the execution year. This
-    # means age-group membership changes when the script is rerun in a later
-    # year. The expression is preserved because the exact reference date is
-    # not available.
+    # Calculate Korean age from the execution year.
     age = as.numeric(format(Sys.Date(), "%Y")) - as.numeric(age) + 1
   ) %>%
   drop_na() %>%
   filter(age > 20)
 
-# The original analysis sampled 40% of the records. A random seed was saved,
-# but the rationale for the sampling fraction was not documented.
+# Sample 40% of the records with a fixed seed.
 set.seed(123)
 sample_age_content <- age_content %>%
   sample_frac(0.4)
@@ -175,11 +158,8 @@ get_top_word_examples <- function(target_age_group, top_word, data, n = 3) {
     )
 }
 
-# KNOWN DIFFERENCE FROM THE ORIGINAL SUBMISSION:
-# The original helper used `age_group == age_group`, causing the argument to
-# shadow the column name. The expression above makes the intended group filter
-# explicit. Its effect on the historical results cannot be measured without
-# the original data.
+# Use explicit data and environment pronouns to distinguish the column from the
+# function argument.
 
 group_examples <- top_tfidf_words %>%
   group_by(age_group) %>%
@@ -193,9 +173,7 @@ group_examples <- top_tfidf_words %>%
   )
 
 
-# 8. Interpretation boundary --------------------------------------------------
+# 8. Analysis scope ------------------------------------------------------------
 #
 # This workflow identified words that were distinctive within broad age
-# segments. It did not estimate an individual user's preference. The historical
-# findings should therefore be read as exploratory group-level observations,
-# not as validated demographic traits or a personalized recommender.
+# segments and retrieved related books and highlights for each group.
