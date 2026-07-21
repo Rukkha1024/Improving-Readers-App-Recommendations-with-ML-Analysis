@@ -1,90 +1,92 @@
 # Readers Book Discovery Analysis
 
-2023년 1학기 `데이터 예측 모델` 수업에서 진행한 프로젝트입니다. 독서 플랫폼 **리더스**의 사용자 스크랩 문구와 독서 행동 데이터를 분석해 도서 탐색과 북클럽 후보 도서 선정 방식을 제안했습니다.
+[한국어](README.ko.md)
 
-## 프로젝트 한눈에 보기
+This project was completed for the `Data Prediction Model` course in spring 2023. It analyzes saved highlights and reading behavior from **Readers**, a reading platform, and proposes approaches to book discovery and Book Club candidate selection.
 
-| 분석 | 사용 데이터 | 분석 방법 | 결과 | 활용 |
+## Project at a Glance
+
+| Analysis | Data | Method | Output | Use |
 | --- | --- | --- | --- | --- |
-| 스크랩 문구 분석 | 사용자 연령, 스크랩 문구, 도서, 페이지 | 한국어 명사 추출, 연령대별 TF-IDF | 연령대별 특징적 키워드와 관련 문구 | 사용자 그룹별 콘텐츠 탐색 |
-| 북클럽 후보 도서 분석 | 도서 카테고리, 평점, 독서 상태, 스크랩 수, 출판사 | LDA 토픽 모델링, 관심사 매핑, 로지스틱 회귀 | 관심 분야별 후보 도서 순위 | 북클럽 후보 도서 선정 |
+| Highlight analysis | User age, saved highlights, books, pages | Korean noun extraction and term frequency–inverse document frequency (TF-IDF) by age group | Distinctive keywords and related highlights by age group | Content discovery for user groups |
+| Book Club candidate analysis | Book categories, ratings, reading status, highlight counts, publishers | Latent Dirichlet allocation (LDA) topic modeling, interest mapping, and logistic regression | Candidate book rankings by interest area | Book Club candidate selection |
 
-## 문제 정의
+## Problem Definition
 
-1. 독자가 저장한 인상적인 문구를 다른 책과 콘텐츠를 발견하는 신호로 사용할 수 있을까?
-2. 장르뿐 아니라 평점, 독서 상태, 완독률, 스크랩 수 같은 행동 지표를 후보 도서 선정에 활용할 수 있을까?
-3. 사용자 관심 분야와 도서 카테고리를 연결해 북클럽 도서 탐색을 도울 수 있을까?
+1. Can memorable passages saved by readers serve as signals for discovering other books and content?
+2. Can behavioral indicators such as ratings, reading status, completion rate, and highlight counts support candidate book selection alongside genre?
+3. Can mapping user interests to book categories help users discover books for Book Clubs?
 
-## 서비스 배경
+## Service Context
 
-리더스는 사용자가 읽은 책을 기록하고, 인상 깊은 구절을 스크랩하며, 감상평을 공유하는 독서 플랫폼입니다. 여러 사용자가 같은 책을 읽는 `북클럽` 기능의 개선 가능성을 분석했습니다.
+Readers is a reading platform where users record the books they have read, save memorable passages, and share reviews. This project explored ways to improve its `Book Club` feature, where multiple users read the same book.
 
-<img src="https://github.com/Rukkha1024/Improving-Readers-App-Recommendations-with-ML-Analysis/assets/128712657/c7b71d73-baf5-4b3d-9474-6b770356b249" width="96" alt="리더스 앱 아이콘">
+<img src="https://github.com/Rukkha1024/Improving-Readers-App-Recommendations-with-ML-Analysis/assets/128712657/c7b71d73-baf5-4b3d-9474-6b770356b249" width="96" alt="Readers app icon">
 
-## 데이터 구성
+## Data
 
-분석에는 다음 데이터를 사용했습니다.
+The analysis used the following data.
 
-| 데이터 | 주요 정보 |
+| Dataset | Key information |
 | --- | --- |
-| User | 사용자 ID, 출생 연도 |
-| User Book | 사용자 ID, 도서 ID, 평점, 독서 상태 |
-| Book | 도서 ID, 제목, ISBN, 페이지, 출판사 |
-| Book Category | 도서와 카테고리의 연결 |
-| User Category | 사용자가 선택한 관심 분야 |
-| Scrap | 사용자 ID, 도서 ID, 스크랩 문구, 페이지 |
-| Book Club | 북클럽에 포함된 도서 |
-| Kyobo source | 교보문고 도서 식별 정보 |
+| User | User ID, birth year |
+| User Book | User ID, book ID, rating, reading status |
+| Book | Book ID, title, ISBN, page count, publisher |
+| Book Category | Links between books and categories |
+| User Category | Interest areas selected by users |
+| Scrap | User ID, book ID, saved passage, page |
+| Book Club | Books included in Book Clubs |
+| Kyobo source | Kyobo Book Centre book identifiers |
 
-## 분석 흐름
+## Analysis Workflow
 
 ```mermaid
 flowchart LR
-    A["사용자·도서·스크랩 데이터"] --> B["결합 및 정제"]
-    B --> C["스크랩 문구 분석"]
-    B --> D["북클럽 후보 도서 분석"]
+    A["User, book, and highlight data"] --> B["Join and clean"]
+    B --> C["Highlight analysis"]
+    B --> D["Book Club candidate analysis"]
 
-    C --> C1["한국어 명사 추출"]
-    C1 --> C2["연령대별 TF-IDF"]
-    C2 --> C3["특징적 키워드와 관련 문구"]
+    C --> C1["Extract Korean nouns"]
+    C1 --> C2["Calculate TF-IDF by age group"]
+    C2 --> C3["Identify distinctive keywords and related highlights"]
 
-    D --> D1["도서 카테고리 정제"]
-    D1 --> D2["LDA 토픽 분류"]
-    D2 --> D3["사용자 관심 분야 연결"]
-    D3 --> D4["행동 지표 기반 후보 순위화"]
+    D --> D1["Clean book categories"]
+    D1 --> D2["Classify topics with LDA"]
+    D2 --> D3["Map topics to user interests"]
+    D3 --> D4["Rank candidates using behavioral indicators"]
 ```
 
-## 1. 스크랩 문구 기반 콘텐츠 탐색
+## 1. Content Discovery from Saved Highlights
 
-### 접근 방법
+### Approach
 
-1. 스크랩 문구에 사용자 연령과 도서 제목을 연결했습니다.
-2. 한글 이외의 문자와 일부 불용 표현을 제거했습니다.
-3. `KoNLP`를 이용해 명사를 추출했습니다.
-4. 사용자를 20대, 30대, 40대, 50대 이상으로 나눴습니다.
-5. 연령대별 단어 빈도에 TF-IDF를 적용해 각 집단에서 특징적으로 나타나는 표현을 찾았습니다.
-6. 상위 키워드를 포함한 도서와 스크랩 문구를 콘텐츠 후보로 조회했습니다.
+1. Joined each highlight with the user's age and the book title.
+2. Removed non-Korean characters and selected stop expressions.
+3. Extracted nouns with `KoNLP`.
+4. Grouped users into their 20s, 30s, 40s, and age 50 or older.
+5. Applied TF-IDF to word frequencies within each age group to find distinctive terms.
+6. Retrieved books and highlights containing each group's leading terms.
 
-### 분석 결과
+### Results
 
-- 20대 그룹에서는 자기계발과 관련된 문구와 도서가 상위 결과에 나타났습니다.
-- 30대 그룹에서는 특정 시인과 문학 작품이 상위 결과에 집중되었습니다.
-- 40대 그룹에서는 종교 관련 도서가 상위 결과에 나타났습니다.
-- 50대 이상 그룹에서는 나이와 성찰에 관한 표현이 관찰되었습니다.
+- Self-development books and passages appeared among the top results for users in their 20s.
+- A specific poet and related literary works were concentrated among the top results for users in their 30s.
+- Religious books appeared among the top results for users in their 40s.
+- Expressions about age and reflection appeared for users in their 50s or older.
 
-## 2. 북클럽 후보 도서 분석
+## 2. Book Club Candidate Analysis
 
-### 접근 방법
+### Approach
 
-1. 도서별 페이지 수, 출판사 도서 수, 평점, 평점 참여자 수, 독서 상태 비율, 스크랩 수 등의 변수를 생성했습니다.
-2. 계층형 카테고리 텍스트에서 명사를 추출하고 LDA로 토픽을 구성했습니다.
-3. 생성된 토픽을 앱의 사용자 관심 분야와 연결했습니다.
-4. 기존 북클럽 및 교보문고 출처 도서를 양성 클래스로 두고 로지스틱 회귀를 학습했습니다.
-5. 관심 분야에 해당하는 책을 필터링한 뒤 모델 점수로 후보를 정렬했습니다.
+1. Created book-level features such as page count, publisher catalog size, rating, number of raters, reading-status ratios, and highlight count.
+2. Extracted nouns from hierarchical category text and modeled topics with LDA.
+3. Mapped the resulting topics to user interests in the app.
+4. Trained a logistic regression model with existing Book Club and Kyobo source books as the positive class.
+5. Filtered books by interest and ranked candidates by model score.
 
-### 재테크 분야 추천 결과
+### Personal Finance Recommendation Results
 
-| 순위 | 도서 |
+| Rank | Book |
 | ---: | --- |
 | 1 | 돈, 뜨겁게 사랑하고 차갑게 다루어라 |
 | 2 | 왜 주식인가 — 부자가 되려면 자본이 일하게 하라 |
@@ -97,27 +99,28 @@ flowchart LR
 | 9 | 나의 첫 주식 교과서 |
 | 10 | 기업공시 완전정복 |
 
-완독률과 평균 평점은 모델의 후보 도서 선정에 영향을 주는 주요 변수로 나타났습니다.
+Completion rate and average rating emerged as key features in the model's candidate selection.
 
-## 결론
+## Conclusion
 
-- 연령대별 TF-IDF를 활용해 사용자 그룹별 특징적인 키워드와 관련 콘텐츠를 탐색했습니다.
-- 완독률과 평균 평점 등 독서 행동 지표를 북클럽 후보 도서 선정에 활용했습니다.
-- 도서 카테고리를 사용자 관심 분야와 연결해 분야별 후보 도서를 제안했습니다.
+- TF-IDF by age group identified distinctive keywords and related content for each user group.
+- Reading-behavior indicators, including completion rate and average rating, were used to select Book Club candidate books.
+- Mapping book categories to user interests produced candidate lists for each interest area.
 
-## 한계
+## Limitations
 
-- 스크랩 데이터에서 도서 인용문과 사용자가 작성한 메모를 구분할 필요가 있습니다.
-- 한국어 텍스트 정제 과정에 한계가 있습니다.
-- 로지스틱 회귀 모델의 specificity가 낮았습니다.
-- 일부 분야의 도서에 예측값이 편중되었습니다.
-- 사용자 관심 분야를 더 세분화할 필요가 있습니다.
+- The highlight data needs a way to distinguish quoted book passages from notes written by users.
+- Korean text cleaning remains limited.
+- The logistic regression model had low specificity.
+- Predictions were concentrated among books in certain interest areas.
+- User interest areas need finer categorization.
 
-## 저장소 구조
+## Repository Structure
 
 ```text
 .
 ├── README.md
+├── README.ko.md
 ├── scripts/
 │   ├── 01_highlight_tfidf_analysis.R
 │   └── 02_book_club_candidate_analysis.R
@@ -127,13 +130,13 @@ flowchart LR
         └── 책 카테고리 별 북클럽 책 추천 서비스.R
 ```
 
-### 코드
+### Code
 
-- [`01_highlight_tfidf_analysis.R`](scripts/01_highlight_tfidf_analysis.R): 스크랩 문구 정제, 명사 추출, 연령대별 TF-IDF와 관련 문구 조회
-- [`02_book_club_candidate_analysis.R`](scripts/02_book_club_candidate_analysis.R): 도서 특성 생성, LDA 토픽 구성, 관심사 매핑, 로지스틱 회귀와 후보 순위화
-- [`archive/original`](archive/original): 수업 제출본 코드
+- [`01_highlight_tfidf_analysis.R`](scripts/01_highlight_tfidf_analysis.R): cleans saved highlights, extracts nouns, calculates TF-IDF by age group, and retrieves related passages
+- [`02_book_club_candidate_analysis.R`](scripts/02_book_club_candidate_analysis.R): creates book features, constructs LDA topics, maps interests, trains a logistic regression model, and ranks candidates
+- [`archive/original`](archive/original): code submitted for the course
 
-## 사용 기술
+## Technology
 
 - **Language:** R
 - **Data wrangling:** `dplyr`, `tidyr`, `readr`, `readxl`, `stringr`
